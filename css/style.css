@@ -1,5 +1,6 @@
 :root{--bg:#120d1f;--surface:#1d1533;--surface2:#271b45;--text:#f5f0ff;--muted:#b9a9d9;--accent:#a855f7;--accent2:#ec4899;--border:#3b2a63;--danger:#e11d48}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:92px}
 button,input,select,textarea{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
 button{cursor:pointer;transition:background .12s,color .12s,border-color .12s}

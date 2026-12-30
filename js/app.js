@@ -25,8 +25,8 @@ function statusLabel(cat, status) {
   const reading = cat === "manga";
   return {
     todos: "Todos",
-    em_andamento: reading ? "Lendo" : "Assistindo",
-    quero: reading ? "Ler" : "Assistir",
+    em_andamento: cat === "inicio" ? "Em andamento" : reading ? "Lendo" : "Assistindo",
+    quero: cat === "inicio" ? "Na fila" : reading ? "Ler" : "Assistir",
     concluido: "Finalizados", pausado: "Pausados", abandonado: "Abandonados"
   }[status] || status;
 }
@@ -239,7 +239,7 @@ function renderTabs() {
   const base = items.filter((i) => tab === "inicio" || i.category === tab);
   for (const s of STATUS) {
     const count = s === "todos" ? base.length : base.filter((i) => i.status === s).length;
-    const label = statusLabel(tab === "manga" ? "manga" : "serie", s) + " (" + count + ")";
+    const label = statusLabel(tab === "inicio" ? "inicio" : tab === "manga" ? "manga" : "serie", s) + " (" + count + ")";
     const b = el("button", s === statusFilter ? "active" : null, label); b.type = "button";
     b.addEventListener("click", () => { statusFilter = s; page = 1; render(); });
     st.appendChild(b);
