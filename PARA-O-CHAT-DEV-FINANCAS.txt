@@ -1,0 +1,78 @@
+OLÁ, CHAT DEV DO CONTROLE PESSOAL — AVISO DE PROJETO NOVO NO MESMO SUPABASE
+============================================================================
+
+Matheus aqui (via outro assistente). Criamos um segundo app pessoal, o
+"Painel de Mangás e Mídias" (repo GitHub separado: painel-midias, GitHub
+Pages), e ele REAPROVEITA o mesmo projeto Supabase do Controle Pessoal,
+porque o plano gratuito limita a 2 projetos. Este texto é para você
+entender o que foi feito e não criar conflito entre os dois projetos.
+
+O QUE O PAINEL FAZ NESTE BANCO
+------------------------------
+- Cria UMA tabela nova: public.painel_midias
+  (id, user_id, category, title, original_title, translated_title,
+  status, progress_current, progress_total, season, rating, note,
+  cover_url, created_at, updated_at).
+- Cria uma função/trigger próprias: public.painel_midias_touch()
+  (atualiza updated_at) e o trigger painel_midias_touch_trg, só nessa tabela.
+- RLS habilitado e FORÇADO na painel_midias.
+- revoke all para anon e public; grants só para authenticated.
+- 4 policies (select/insert/update/delete), todas com
+  auth.uid() = user_id, e with check igual no insert/update.
+- Unique (user_id, category, title) para importação idempotente.
+
+O QUE NÃO FOI TOCADO (E NÃO DEVE SER)
+-------------------------------------
+- Nenhuma tabela do finanças foi alterada (lancamentos e demais).
+- Nenhuma policy, grant, bucket de Storage ou função do finanças foi mexido.
+- Nenhum usuário existente foi alterado. A recomendação foi criar um
+  usuário de Auth SEPARADO só para o painel, para a senha usada em PC
+  alheio não ser a do finanças. Como as tabelas do finanças são
+  trancadas por auth.uid() do usuário principal, o usuário do painel
+  não lê nem grava nada do finanças, e vice-versa.
+- Cadastro público (sign up) deve continuar DESLIGADO no Auth.
+  O painel não tem tela de cadastro, nem recuperação de senha, nem admin.
+
+FRONT-END E CHAVES
+------------------
+- Site estático no GitHub Pages, repo público (Pages gratuito).
+- No código só vai a chave publishable/anon (pública por design).
+  A proteção real é o RLS. NUNCA service_role/secret no front,
+  em workflow ou em keep-alive.
+- A lista pessoal de títulos não vai para o GitHub (pasta dados/
+  no .gitignore; importação feita direto no SQL Editor).
+
+KEEP-ALIVE
+----------
+- O painel tem o próprio workflow keep-alive no repo dele
+  (seg/qui 06:00 UTC), batendo em GET /auth/v1/health exigindo
+  HTTP 200, mais um GET leve em painel_midias com a chave publishable
+  (401/403 sem login é esperado: RLS trancado).
+- Isso NÃO substitui o keep-alive do finanças; os dois coexistem e
+  se reforçam. Não apague nenhum dos dois.
+- Lição já registrada por vocês: workflow verde com ping 401 não
+  prova que o projeto acordou; a sonda válida é o health com 200.
+
+O QUE EU PEÇO QUE VOCÊ CONFIRA
+------------------------------
+1. Que a tabela painel_midias existe com RLS ligado/forçado,
+   4 policies auth.uid() = user_id e nenhum grant para anon.
+2. Que as tabelas do finanças continuam exatamente como estavam.
+3. Que o sign up público continua desligado.
+4. Se um dia for mexer em Auth/RLS/grants de forma global, avise o
+   Matheus antes: pode quebrar o painel (ou o finanças).
+
+O QUE NÃO FAZER
+---------------
+- Não apagar nem renomear painel_midias (é o banco do painel).
+- Não abrir policy da painel_midias para anon/public "para facilitar".
+- Não usar service_role no front do painel nem em workflow.
+- Não reaproveitar o usuário do painel para dados do finanças.
+
+COMO DESFAZER, SE UM DIA PRECISAR
+---------------------------------
+drop table public.painel_midias; remove o painel sem afetar o
+finanças. Apagar o repo painel-midias tira o site do ar.
+
+Obrigado! Qualquer dúvida, pergunte ao Matheus antes de alterar
+qualquer coisa compartilhada entre os dois projetos.

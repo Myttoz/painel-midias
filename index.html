@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co https://graphql.anilist.co https://api.mangadex.org; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <title>Painel de Mangás e Mídias</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="loginView" class="login-wrap">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="logo" aria-hidden="true">🌙</div>
+      <h1 id="loginTitle">Painel de Mangás e Mídias</h1>
+      <p class="muted">Acesso restrito ao dono. Entre com o usuário já criado no Supabase.</p>
+      <form id="loginForm" autocomplete="on">
+        <label>E-mail <input id="loginEmail" type="email" autocomplete="username" required></label>
+        <label>Senha <input id="loginPassword" type="password" autocomplete="current-password" required></label>
+        <p id="loginError" class="error" role="alert" hidden></p>
+        <button id="loginButton" class="primary wide" type="submit">Entrar</button>
+      </form>
+      <p class="tiny muted">Não há cadastro público neste painel.</p>
+    </section>
+  </main>
+  <div id="appView" hidden>
+    <header class="topbar">
+      <div><strong>🌙 Painel de Mangás e Mídias</strong> <span id="userEmail" class="muted small"></span></div>
+      <div class="top-actions">
+        <button id="coverButton" type="button">Buscar capas que faltam</button>
+        <button id="addButton" class="primary" type="button">+ Adicionar</button>
+        <button id="logoutButton" type="button">Sair</button>
+      </div>
+    </header>
+    <section class="toolbar" aria-label="Busca e ordenação">
+      <input id="searchInput" type="search" placeholder="Buscar por título, nome original ou traduzido…" aria-label="Buscar">
+      <select id="sortSelect" aria-label="Ordenar">
+        <option value="title">Ordenar: título</option>
+        <option value="updated">Ordenar: atualizados</option>
+        <option value="progress">Ordenar: maior progresso</option>
+        <option value="rating">Ordenar: nota</option>
+      </select>
+    </section>
+    <nav id="statusTabs" class="status-tabs" aria-label="Status"></nav>
+    <main id="content" class="content" aria-live="polite"></main>
+    <nav class="pager" aria-label="Paginação">
+      <button id="prevPage" type="button">← Anterior</button>
+      <span id="pageInfo"></span>
+      <button id="nextPage" type="button">Próxima →</button>
+    </nav>
+    <nav id="mainTabs" class="main-tabs" aria-label="Categorias"></nav>
+  </div>
+  <div id="modalOverlay" class="overlay" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><h2 id="modalTitle">Editar título</h2><button id="modalClose" type="button" aria-label="Fechar e salvar">×</button></div>
+      <form id="editForm">
+        <label>Título exibido <input id="fTitle" required maxlength="300"></label>
+        <label>Nome Original <input id="fOriginal" maxlength="300"></label>
+        <label>Nome Traduzido <input id="fTranslated" maxlength="300"></label>
+        <div class="grid2">
+          <label>Categoria <select id="fCategory"><option value="manga">Mangá</option><option value="filme">Filme</option><option value="serie">Série</option><option value="anime">Anime</option></select></label>
+          <label>Status <select id="fStatus"><option value="em_andamento">Lendo / Assistindo</option><option value="quero">Ler / Assistir</option><option value="concluido">Finalizados</option><option value="pausado">Pausados</option><option value="abandonado">Abandonados</option></select></label>
+          <label>Progresso atual <input id="fProgress" type="number" min="0" step="1"></label>
+          <label>Total <input id="fTotal" type="number" min="0" step="1"></label>
+          <label>Temporada <input id="fSeason" type="number" min="0" step="1"></label>
+          <label>Nota (1 a 5) <input id="fRating" type="number" min="1" max="5" step="1"></label>
+        </div>
+        <label>URL da capa <input id="fCover" type="url" maxlength="1000" placeholder="https://…"></label>
+        <label>Observação <textarea id="fNote" rows="3" maxlength="2000"></textarea></label>
+        <p class="tiny muted">Clicar fora desta janela fecha e salva automaticamente.</p>
+        <div class="modal-actions">
+          <button id="deleteButton" class="danger" type="button">Excluir</button><span class="spacer"></span>
+          <button id="cancelButton" type="button">Cancelar sem salvar</button>
+          <button id="saveButton" class="primary" type="submit">Salvar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

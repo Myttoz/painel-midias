@@ -1,0 +1,20 @@
+# Dados pessoais e importação: nunca vão para o GitHub público
+dados/
+*.csv
+*.xlsx
+*.xls
+*.dump
+*.sql.bak
+backup/
+backups/
+
+# Segredos e ambiente
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# Sistema/editor
+.DS_Store
+node_modules/

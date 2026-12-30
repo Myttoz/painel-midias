@@ -1,0 +1,49 @@
+name: Manter Supabase acordado (keep-alive)
+
+# Plano free pausa após ~7 dias sem requisição.
+# Segundas e quintas, 06:00 UTC (03:00 de Brasília).
+# Lição do Saas-psi: workflow verde não prova nada. A sonda que conta
+# é GET /auth/v1/health respondendo HTTP 200. Ping que só recebe 401
+# pode não acordar o projeto.
+on:
+  schedule:
+    - cron: '0 6 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping na API do Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Health do Auth (exige HTTP 200) e leitura leve da tabela do painel
+        env:
+          # Preencha os secrets no repositório (Settings > Secrets and variables > Actions):
+          # SUPABASE_URL e SUPABASE_ANON_KEY (chave publishable, pública).
+          # O fallback abaixo é só um lembrete: troque pelos valores reais
+          # ou cadastre os secrets. Nunca use a chave secreta aqui.
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://SEU-PROJETO.supabase.co' }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'SUA_CHAVE_PUBLISHABLE_AQUI' }}
+        run: |
+          set -euo pipefail
+          health=$(curl -sS -o /tmp/health.out -w "%{http_code}" \
+            "${SUPABASE_URL}/auth/v1/health")
+          echo "GET /auth/v1/health -> HTTP ${health}"
+          if [ "${health}" != "200" ]; then
+            echo "Health não respondeu 200. Confira URL/chave ou se o projeto pausou."
+            cat /tmp/health.out || true
+            exit 1
+          fi
+          status=$(curl -sS -o /tmp/painel.out -w "%{http_code}" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            "${SUPABASE_URL}/rest/v1/painel_midias?select=id&limit=1")
+          echo "GET /rest/v1/painel_midias -> HTTP ${status} (401/403 é esperado sem login: RLS trancado)"
+          if [ "${status}" -ge 500 ] || [ "${status}" -eq 000 ]; then
+            echo "Falha ao contatar a API (HTTP ${status})."
+            cat /tmp/painel.out || true
+            exit 1
+          fi
