@@ -30,6 +30,8 @@ jobs:
         run: |
           set -euo pipefail
           health=$(curl -sS -o /tmp/health.out -w "%{http_code}" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
             "${SUPABASE_URL}/auth/v1/health")
           echo "GET /auth/v1/health -> HTTP ${health}"
           if [ "${health}" != "200" ]; then
